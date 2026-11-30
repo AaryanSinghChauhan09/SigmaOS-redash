@@ -1,36 +1,64 @@
 #![forbid(unsafe_code)]
 //! SigmaOS Redash integration: query and dashboard management.
-use thiserror::Error;
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum RedashError {
-    #[error("query not found: {0}")] QueryNotFound(u32),
-    #[error("invalid sql: {0}")] InvalidSql(String),
-    #[error("dashboard not found: {0}")] DashboardNotFound(String),
+    #[error("query not found: {0}")]
+    QueryNotFound(u32),
+    #[error("invalid sql: {0}")]
+    InvalidSql(String),
+    #[error("dashboard not found: {0}")]
+    DashboardNotFound(String),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RedashQuery {
-    pub id: u32, pub name: String, pub sql: String, pub data_source: String,
+    pub id: u32,
+    pub name: String,
+    pub sql: String,
+    pub data_source: String,
 }
 impl RedashQuery {
     pub fn new(id: u32, name: &str, sql: &str, data_source: &str) -> Result<Self, RedashError> {
-        if sql.trim().is_empty() { return Err(RedashError::InvalidSql("SQL cannot be empty".into())); }
-        Ok(Self { id, name: name.into(), sql: sql.into(), data_source: data_source.into() })
+        if sql.trim().is_empty() {
+            return Err(RedashError::InvalidSql("SQL cannot be empty".into()));
+        }
+        Ok(Self {
+            id,
+            name: name.into(),
+            sql: sql.into(),
+            data_source: data_source.into(),
+        })
     }
 }
 
-pub struct RedashManager { queries: Vec<RedashQuery> }
-impl RedashManager {
-    pub fn new() -> Self { Self { queries: vec![] } }
-    pub fn add_query(&mut self, q: RedashQuery) { self.queries.push(q); }
-    pub fn get_query(&self, id: u32) -> Result<&RedashQuery, RedashError> {
-        self.queries.iter().find(|q| q.id == id).ok_or(RedashError::QueryNotFound(id))
-    }
-    pub fn list_queries(&self) -> &[RedashQuery] { &self.queries }
+pub struct RedashManager {
+    queries: Vec<RedashQuery>,
 }
-impl Default for RedashManager { fn default() -> Self { Self::new() } }
+impl RedashManager {
+    pub fn new() -> Self {
+        Self { queries: vec![] }
+    }
+    pub fn add_query(&mut self, q: RedashQuery) {
+        self.queries.push(q);
+    }
+    pub fn get_query(&self, id: u32) -> Result<&RedashQuery, RedashError> {
+        self.queries
+            .iter()
+            .find(|q| q.id == id)
+            .ok_or(RedashError::QueryNotFound(id))
+    }
+    pub fn list_queries(&self) -> &[RedashQuery] {
+        &self.queries
+    }
+}
+impl Default for RedashManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -57,7 +85,10 @@ mod tests {
         // Arrange
         let mgr = RedashManager::new();
         // Act / Assert
-        assert!(matches!(mgr.get_query(99), Err(RedashError::QueryNotFound(99))));
+        assert!(matches!(
+            mgr.get_query(99),
+            Err(RedashError::QueryNotFound(99))
+        ));
     }
     #[test]
     fn test_list_queries_aaa() {
@@ -84,7 +115,10 @@ mod tests {
     #[test]
     fn test_whitespace_sql_rejected_aaa() {
         // Arrange / Act / Assert
-        assert!(matches!(RedashQuery::new(1, "Q", "   ", "db"), Err(RedashError::InvalidSql(_))));
+        assert!(matches!(
+            RedashQuery::new(1, "Q", "   ", "db"),
+            Err(RedashError::InvalidSql(_))
+        ));
     }
 
     #[test]
@@ -107,5 +141,4 @@ mod tests {
         // Act / Assert
         assert_eq!(mgr.get_query(5).unwrap().id, 5);
     }
-
 }
