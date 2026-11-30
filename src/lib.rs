@@ -70,4 +70,42 @@ mod tests {
         // Assert
         assert_eq!(list.len(), 2);
     }
+
+    #[test]
+    fn test_query_fields_preserved_aaa() {
+        // Arrange / Act
+        let q = RedashQuery::new(7, "Revenue", "SELECT SUM(x) FROM t", "pg").unwrap();
+        // Assert
+        assert_eq!(q.data_source, "pg");
+        assert_eq!(q.sql, "SELECT SUM(x) FROM t");
+        assert_eq!(q.name, "Revenue");
+    }
+
+    #[test]
+    fn test_whitespace_sql_rejected_aaa() {
+        // Arrange / Act / Assert
+        assert!(matches!(RedashQuery::new(1, "Q", "   ", "db"), Err(RedashError::InvalidSql(_))));
+    }
+
+    #[test]
+    fn test_multiple_queries_listed_aaa() {
+        // Arrange
+        let mut mgr = RedashManager::new();
+        // Act
+        mgr.add_query(RedashQuery::new(1, "A", "SELECT 1", "db").unwrap());
+        mgr.add_query(RedashQuery::new(2, "B", "SELECT 2", "db").unwrap());
+        // Assert
+        assert_eq!(mgr.list_queries().len(), 2);
+        assert_eq!(mgr.get_query(2).unwrap().name, "B");
+    }
+
+    #[test]
+    fn test_get_query_returns_matching_id_aaa() {
+        // Arrange
+        let mut mgr = RedashManager::new();
+        mgr.add_query(RedashQuery::new(5, "Five", "SELECT 5", "db").unwrap());
+        // Act / Assert
+        assert_eq!(mgr.get_query(5).unwrap().id, 5);
+    }
+
 }
