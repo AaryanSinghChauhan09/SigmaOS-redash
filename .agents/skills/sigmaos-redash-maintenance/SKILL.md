@@ -1,6 +1,6 @@
 ---
 name: sigmaos-redash-maintenance
-description: Maintain SigmaOS-redash (system): Redash query and visualization management for SigmaOS
+description: "Maintain SigmaOS-redash (system): Redash query and visualization management for SigmaOS"
 ---
 
 # SigmaOS-redash Maintenance & Parity Skill
