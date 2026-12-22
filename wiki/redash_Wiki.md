@@ -6,7 +6,7 @@ Redash query and visualization management for SigmaOS
 
 SigmaOS-redash is a SigmaOS component. **Category:** bi-analytics
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-redash`
 
 **Depends on:** (none)
 
