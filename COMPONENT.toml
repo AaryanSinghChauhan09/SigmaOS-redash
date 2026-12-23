@@ -9,4 +9,4 @@ provides = ["sigmaos-redash"]
 depends_on = []
 
 [maturity]
-status = "implemented"
+status = "Implemented"
